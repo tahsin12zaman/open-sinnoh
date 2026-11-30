@@ -44,7 +44,7 @@ function tileTerrain(behaviour: string): string | null {
 
 /** A wild battle's setup: the roll on the scene of `battleScene`. */
 export function wildBattleSetup(zone: Zone, behaviour: string, surfing: boolean, roll: WildRoll, time: TimeOfDay): BattleSetup {
-  return { kind: 'wild', trainers: [], wild: [{ species: roll.species, level: roll.level, ...(roll.shiny ? { shiny: true as const } : {}) }], ...battleScene(zone, behaviour, surfing, time) };
+  return { kind: 'wild', trainers: [], wild: [{ ...roll }], ...battleScene(zone, behaviour, surfing, time) };
 }
 
 /** Decomp VAR_PARTNER_TRAINER_ID: the walking partner's trainer number. */
@@ -58,7 +58,7 @@ export const VAR_PARTNER_TRAINER_ID = 0x403f;
 export function partnerWildBattleSetup(reg: Registries, zone: Zone, behaviour: string, rolls: [WildRoll, WildRoll], partner: number, time: TimeOfDay): BattleSetup {
   const trainer = [...reg.trainers.values()].find((t) => t.sourceIndex === partner);
   if (!trainer) throw new Error(`world: the walking partner is trainer ${partner} (VAR_PARTNER_TRAINER_ID), which no pack has`);
-  return { kind: 'wild', trainers: [], wild: rolls.map((r) => ({ species: r.species, level: r.level })), topology: 'ai-partner', partner: trainer.id, ...battleScene(zone, behaviour, false, time) };
+  return { kind: 'wild', trainers: [], wild: rolls.map((roll) => ({ ...roll })), topology: 'ai-partner', partner: trainer.id, ...battleScene(zone, behaviour, false, time) };
 }
 
 /**

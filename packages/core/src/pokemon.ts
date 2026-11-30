@@ -141,6 +141,8 @@ export function forLanguage<T>(language: number, table: Readonly<Record<number, 
 export interface MetData {
   zone: Id | null;
   level: number;
+  /** Native battle terrain at capture, when known. */
+  terrain?: number;
   /** `yyyy-mm-dd`, or null when unknown (trainer Pokémon, migrated saves). */
   date: string | null;
   /** A hatched Pokémon's egg: where and when it was received (decomp egg location and date; a zone stands in for the location). */
@@ -461,7 +463,7 @@ export function randomPid(rng: Rng): number {
   return rng.next();
 }
 
-export function randomIvs(rng: Rng): Stats {
+export function randomIvs(rng: Pick<Rng, 'next'>): Stats {
   const a = rng.next() & 0x7fff;
   const b = rng.next() & 0x7fff;
   return { hp: a & 31, attack: (a >> 5) & 31, defense: (a >> 10) & 31, speed: b & 31, spAttack: (b >> 5) & 31, spDefense: (b >> 10) & 31 };
@@ -477,9 +479,9 @@ export interface Trainer {
  * A wild or gift Pokémon (decomp Pokemon_InitWith with random PID and IVs; Pokemon_SetCatchData sets the
  * player as OT, the ball and the met data). Wild held items are rolled by the caller (`rollWildHeldItem`).
  */
-export function createRandomPokemon(dex: Dex, rng: Rng, o: { species: Id; form?: number; level: number; trainer: Trainer; ball: Id; met: MetData; heldItem?: Id | null; pid?: number }): Pokemon {
+export function createRandomPokemon(dex: Dex, rng: Rng, o: { species: Id; form?: number; level: number; trainer: Trainer; ball: Id; met: MetData; heldItem?: Id | null; pid?: number; ivs?: Stats }): Pokemon {
   const pid = o.pid ?? randomPid(rng);
-  const ivs = randomIvs(rng);
+  const ivs = o.ivs ?? randomIvs(rng);
   return createPokemon(dex, { species: o.species, form: o.form ?? 0, level: o.level, pid, ivs, ...o.trainer, ball: o.ball, met: o.met, heldItem: o.heldItem ?? null });
 }
 

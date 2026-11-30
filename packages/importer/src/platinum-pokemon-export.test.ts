@@ -1,3 +1,5 @@
+import { parsePlatinumPartyPokemon, writePlatinumPartyPokemonData } from '@opensinnoh/nds';
+import type { Registries, Zone } from '@opensinnoh/contracts';
 import type {
   Id,
   Pokemon,
@@ -13,9 +15,14 @@ import {
   platinumMoveIndex,
   platinumSpeciesIndex,
 } from './platinum-pokemon-export.ts';
+import { encodePlatinumName } from './platinum-save.ts';
 
 const id = (value: string): Id =>
   value as Id;
+const zone = id('platinum:MAP_HEADER_EVERYWHERE');
+const zones: Registries['zones'] = new Map([
+  [zone, { id: zone, sourceIndex: 0, mapPopup: { label: 22 } } as Zone],
+]);
 
 function makePokemon(): Pokemon {
   return {
@@ -97,6 +104,8 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         pokemon,
         127,
+        'TURTWIG',
+        zones,
       );
 
     expect(converted).toMatchObject({
@@ -126,7 +135,7 @@ describe('Platinum Pokémon export', () => {
       pokeball: 4,
       metLevel: 5,
       otGender: 1,
-      metLocation: 0,
+      metLocation: 22,
       metDate: {
         year: 25,
         month: 8,
@@ -158,6 +167,22 @@ describe('Platinum Pokémon export', () => {
     });
   });
 
+  it('writes the species name for a new catch without a nickname', () => {
+    const pokemon = makePokemon();
+    pokemon.nickname = null;
+    pokemon.met.terrain = 2;
+
+    const converted = convertOpenSinnohPokemon(pokemon, 127, 'TURTWIG', zones);
+
+    const decoded = parsePlatinumPartyPokemon(writePlatinumPartyPokemonData(converted));
+    expect(decoded).toMatchObject({
+      hasNickname: false,
+      nicknameCodes: encodePlatinumName('TURTWIG', 11),
+      metLocation: 22,
+      metTerrain: 2,
+    });
+  });
+
   it('preserves native-only fields from an existing record', () => {
     const pokemon = makePokemon();
     pokemon.nickname = null;
@@ -168,8 +193,11 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         makePokemon(),
         127,
+        'TURTWIG',
+        zones,
       );
 
+    first.hasNickname = false;
     first.originGame = 10;
     first.metLocation = 321;
     first.nicknameCodes[0] = 123;
@@ -178,6 +206,8 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         pokemon,
         127,
+        'TURTWIG',
+        zones,
         first,
       );
 
@@ -200,6 +230,8 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         invalidDate,
         127,
+        'TURTWIG',
+        zones,
       ),
     ).toThrow(/invalid Platinum date/i);
 
@@ -210,6 +242,8 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         invalidMoves,
         127,
+        'TURTWIG',
+        zones,
       ),
     ).toThrow(/lengths do not match/i);
   });
@@ -224,6 +258,8 @@ describe('Platinum Pokémon export', () => {
       convertOpenSinnohPokemon(
         pokemon,
         127,
+        'TURTWIG',
+        zones,
       ),
     ).toThrow(/unknown Platinum species/i);
   });

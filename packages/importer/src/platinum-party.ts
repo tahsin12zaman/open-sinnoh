@@ -164,6 +164,7 @@ export function convertPlatinumPartyPokemon(
     met: {
       zone: null,
       level: data.metLevel,
+      ...(data.metTerrain === undefined ? {} : { terrain: data.metTerrain }),
       date: platinumDate(
         data.metDate.year,
         data.metDate.month,

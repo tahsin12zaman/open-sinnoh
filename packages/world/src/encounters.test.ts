@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import type { Button, DayPeriod } from '@opensinnoh/core';
-import { DEFAULT_CLOCK } from '@opensinnoh/core';
-import { landSlot, rollWildEncounter } from './encounters.ts';
+import { DEFAULT_CLOCK, Prng } from '@opensinnoh/core';
+import { encounterSlots, landSlot, rollWildEncounter } from './encounters.ts';
 import { f, mon, newState, registries, setup } from './testing.ts';
 
 const table = registries.encounters.get(f('ENC_ROUTE'))!;
 
 describe('wild encounter roll (decomp wild_encounters.c)', () => {
+  it('links a Platinum grass slot, PID and IVs through Method J', () => {
+    const platinum = { ...table, id: 'platinum:test-encounters' as typeof table.id };
+    const { roll } = encounterSlots(platinum, 'TALL_GRASS', new Prng(1), { count: 0 }, 'day', false);
+
+    // This seed produces encounter roll 18, then nature 8 before the PID rerolls.
+    expect(roll).toEqual({
+      species: table.land[0]!.species,
+      level: table.land[0]!.minLevel,
+      genetics: {
+        pid: 0x47c560e5,
+        ivs: { hp: 23, attack: 26, defense: 20, speed: 6, spAttack: 1, spDefense: 16 },
+      },
+    });
+  });
+
   it('grace period: the first 8 − rate/10 attempts count up and pass 5% of the time', () => {
     // Rate 30 → 5 grace steps; seeds where every grace roll fails leave the count at 5 with no encounter.
     const attempts = { count: 0 };

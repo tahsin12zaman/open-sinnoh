@@ -65,6 +65,8 @@ export interface WildSpec {
   species: Id;
   level: number;
   form?: number;
+  /** Correlated Platinum PID and IVs rolled with the wild encounter slot. */
+  genetics?: { pid: number; ivs: Stats };
   /**
    * 0.27.2. A roamer (decomp BATTLE_TYPE_ROAMER, AddRoamerToEnemyParty): its saved PID, IVs, HP and status instead
    * of a fresh roll, and no held item. It flees at its first chance unless trapped (decomp AI_FLAG_ROAMING_POKEMON);

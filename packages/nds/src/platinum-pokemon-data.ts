@@ -43,6 +43,7 @@ export interface PlatinumPartyPokemonData {
   pokerus: number;
   pokeball: number;
   metLevel: number;
+  metTerrain?: number;
   otGender: number;
   eggLocation: number;
   metLocation: number;
@@ -167,6 +168,7 @@ export function parsePlatinumPartyPokemon(
     pokerus: blockD.getUint8(0x1a),
     pokeball: blockD.getUint8(0x1b),
     metLevel: metData & 0x7f,
+    metTerrain: blockD.getUint8(0x1d),
     otGender: metData >>> 7,
 
     eggLocation:
@@ -948,6 +950,11 @@ export function writePlatinumPartyPokemonData(
     data.metLevel |
       (data.otGender << 7),
   );
+
+  if (data.metTerrain !== undefined) {
+    validateInteger('met terrain', data.metTerrain, 0, 255);
+    blockD.setUint8(0x1d, data.metTerrain);
+  }
 
   party.setUint32(
     0,

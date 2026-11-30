@@ -465,16 +465,18 @@ class BattleController implements Battle {
       };
       return { party: t.party.map((m) => capsuled(m, createTrainerPokemon(this.dex, m, this.trainerName(t), ball))), sims: [], active: 0 };
     };
+    const terrain = setup.terrain === null ? undefined : reg.battleTerrains.get(setup.terrain)?.sourceIndex;
     const wildMon = (spec: BattleSetup['wild'][number]): Pokemon => {
       const mon = spec.roamer ? this.roamerMon(spec, ball) : createRandomPokemon(this.dex, rng, {
         // A Poké Radar shiny patch (CreateWildMonShinyWithGenderOrNature): a PID shiny with the player's OT id.
+        ...spec.genetics,
         ...(spec.shiny ? { pid: shinyPid(deps.player.trainerId, rng) } : {}),
         species: spec.species,
         form: spec.form ?? 0,
         level: spec.level,
         trainer: { otId: deps.player.trainerId, otName: deps.player.name, otGender: deps.player.gender },
         ball,
-        met: { zone: deps.met.zone, level: spec.level, date: deps.met.date },
+        met: { zone: deps.met.zone, level: spec.level, date: deps.met.date, ...(terrain === undefined ? {} : { terrain }) },
         heldItem: rollWildHeldItem(this.dex.form(spec.species, spec.form ?? 0), rng),
       });
       if (spec.fateful) mon.fatefulEncounter = true;

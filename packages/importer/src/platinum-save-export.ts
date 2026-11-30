@@ -504,6 +504,8 @@ export function exportPlatinumParty(
         convertOpenSinnohPokemon(
           current,
           species.genderRatio,
+          registries.species.get(current.species)!.name,
+          registries.zones,
           existingData,
         ),
         existing,
@@ -586,6 +588,8 @@ export function exportPlatinumPcBoxes(
               convertOpenSinnohPokemon(
                 current,
                 species.genderRatio,
+                registries.species.get(current.species)!.name,
+                registries.zones,
                 existingData,
               ),
               existing ?? undefined,

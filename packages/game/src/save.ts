@@ -101,7 +101,7 @@ const pokemonV5Fields: Record<string, Schema> = {
     friendship: int(0, 255),
     pokerus: int(0, 255),
     ball: ref('items'),
-    met: obj({ zone: nullable(ref('zones')), level: int(0, 100), date: nullable(str(/^\d{4}-\d{2}-\d{2}$/)), egg: opt(obj({ zone: nullable(ref('zones')), date: nullable(str(/^\d{4}-\d{2}-\d{2}$/)) })) }),
+    met: obj({ zone: nullable(ref('zones')), level: int(0, 100), terrain: opt(int(0, 255)), date: nullable(str(/^\d{4}-\d{2}-\d{2}$/)), egg: opt(obj({ zone: nullable(ref('zones')), date: nullable(str(/^\d{4}-\d{2}-\d{2}$/)) })) }),
 };
 const pokemonCheck = (v: Record<string, unknown>) => {
   const n = (v.moves as unknown[]).length;

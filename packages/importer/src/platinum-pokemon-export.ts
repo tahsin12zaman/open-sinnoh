@@ -1,3 +1,4 @@
+import type { Registries } from '@opensinnoh/contracts';
 import type { Id } from '@opensinnoh/core';
 import {
   genderOf,
@@ -183,6 +184,7 @@ function nativeDate(
 }
 
 function zoneLocation(
+  zones: Registries['zones'],
   zone: Id | null,
   fallback: number,
 ): number {
@@ -190,19 +192,12 @@ function zoneLocation(
     return fallback;
   }
 
-  for (
-    let index = 0;
-    index < NAMES.file.zones.length;
-    index++
-  ) {
-    if (NAMES.zone(index) === zone) {
-      return index;
-    }
+  // The cartridge records the map's location-name index, not its map header index.
+  const label = zones.get(zone)?.mapPopup?.label;
+  if (label === undefined) {
+    throw new Error(`Cannot export unknown Platinum met location ${zone}`);
   }
-
-  throw new Error(
-    `Cannot export unknown Platinum met location ${zone}`,
-  );
+  return label;
 }
 
 export function nativePlatinumRibbons(
@@ -283,6 +278,7 @@ function emptyBase(
     pokerus: pokemon.pokerus,
     pokeball: 4,
     metLevel: pokemon.met.level,
+    ...(pokemon.met.terrain === undefined ? {} : { metTerrain: pokemon.met.terrain }),
     otGender:
       pokemon.otGender === 'male'
         ? 0
@@ -315,6 +311,8 @@ function emptyBase(
 export function convertOpenSinnohPokemon(
   pokemon: Pokemon,
   genderRatio: number,
+  speciesName: string,
+  zones: Registries['zones'],
   existing?:
     | PlatinumPartyPokemonData
     | PlatinumBoxPokemonData,
@@ -382,12 +380,14 @@ export function convertOpenSinnohPokemon(
     ),
     form: pokemon.form,
     nicknameCodes:
-      pokemon.nickname === null
-        ? base.nicknameCodes
-        : encodePlatinumName(
-            pokemon.nickname,
-            11,
-          ),
+      pokemon.nickname !== null
+        ? encodePlatinumName(pokemon.nickname, 11)
+        : existing?.species === platinumSpeciesIndex(pokemon.species) &&
+            !existing.hasNickname &&
+            existing.nicknameCodes[0] !== 0xffff &&
+            existing.nicknameCodes[0] !== 0
+          ? existing.nicknameCodes
+          : encodePlatinumName(pokemon.isEgg ? 'EGG' : speciesName, 11),
     otNameCodes: encodePlatinumName(
       pokemon.otName,
       8,
@@ -397,6 +397,7 @@ export function convertOpenSinnohPokemon(
       pokemon.ball,
     ),
     metLevel: pokemon.met.level,
+    ...(pokemon.met.terrain === undefined ? {} : { metTerrain: pokemon.met.terrain }),
     otGender:
       pokemon.otGender === 'male'
         ? 0
@@ -405,10 +406,12 @@ export function convertOpenSinnohPokemon(
       pokemon.met.egg === undefined
         ? 0
         : zoneLocation(
+            zones,
             pokemon.met.egg.zone,
             base.eggLocation,
           ),
     metLocation: zoneLocation(
+      zones,
       pokemon.met.zone,
       base.metLocation,
     ),

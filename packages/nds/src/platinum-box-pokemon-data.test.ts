@@ -138,6 +138,7 @@ const BOX_DATA: PlatinumBoxPokemonData = {
   otGender: 0,
   eggLocation: 0,
   metLocation: 200,
+  metTerrain: 2,
   eggDate: {
     year: 0,
     month: 0,

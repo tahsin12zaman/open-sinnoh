@@ -1,5 +1,5 @@
-import { Prng, type DayPeriod, type Id, type PrngState } from '@opensinnoh/core';
-import type { EncounterTable } from '@opensinnoh/contracts';
+import { Lcrng, Prng, randomIvs, type DayPeriod, type Id, type PrngState } from '@opensinnoh/core';
+import type { EncounterTable, WildSpec } from '@opensinnoh/contracts';
 import { isSurfable } from './behaviours.ts';
 
 /**
@@ -45,6 +45,7 @@ export interface WildRoll {
   level: number;
   /** A Poké Radar shiny patch's Pokémon (contracts `WildSpec.shiny`). */
   shiny?: true;
+  genetics?: WildSpec['genetics'];
 }
 
 /**
@@ -107,22 +108,42 @@ export const landSlotIndex = (roll: number): number => LAND_SLOT_LIMITS.findInde
  * attempts count restarts.
  */
 export function encounterSlots(table: EncounterTable, behaviour: string, prng: Prng, attempts: { count: number }, period: DayPeriod, partner: boolean): { roll: WildRoll; second: WildRoll | null } {
-  const r = prng.below(100);
+  const native = table.id.startsWith('platinum:');
+  // Keep the field stream serializable while deriving each encounter from one Platinum RNG seed.
+  const next = () => native ? new Lcrng(prng.next()) : null;
+  const slotRoll = (rng: Lcrng | null) => rng ? Math.floor(rng.next() / 656) : prng.below(100);
+  const first = next();
   if (isSurfable(behaviour)) {
+    const r = slotRoll(first);
     const w = table.surf[WATER_SLOT_LIMITS.findIndex((limit) => r < limit)]!;
     const lo = Math.min(w.minLevel, w.maxLevel);
     const hi = Math.max(w.minLevel, w.maxLevel);
-    const level = lo + prng.below(hi - lo + 1);
+    const range = hi - lo + 1;
+    const level = lo + (first ? first.next() % range : prng.below(range));
     attempts.count = 0;
-    return { roll: { species: w.species, level }, second: null };
+    return { roll: { species: w.species, level, ...(first && { genetics: platinumWildGenetics(first) }) }, second: null };
   }
-  const land = (roll: number): WildRoll => {
-    const slot = landSlotIndex(roll);
-    return { species: landSlot(table, slot, period), level: table.land[slot]!.minLevel };
+  const land = (rng: Lcrng | null): WildRoll => {
+    const slot = landSlotIndex(slotRoll(rng));
+    return {
+      species: landSlot(table, slot, period),
+      level: table.land[slot]!.minLevel,
+      ...(rng && { genetics: platinumWildGenetics(rng) }),
+    };
   };
-  const first = land(r);
+  const roll = land(first);
   attempts.count = 0;
-  return { roll: first, second: partner ? land(prng.below(100)) : null };
+  return { roll, second: partner ? land(next()) : null };
+}
+
+/** Platinum Method J continues from the slot and level rolls. */
+function platinumWildGenetics(rng: Lcrng): NonNullable<WildRoll['genetics']> {
+  const nature = Math.floor(rng.next() / 2622);
+  let pid: number;
+  do {
+    pid = (rng.next() | (rng.next() << 16)) >>> 0;
+  } while (pid % 25 !== nature);
+  return { pid, ivs: randomIvs(rng) };
 }
 
 /**
