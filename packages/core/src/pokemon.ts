@@ -184,6 +184,8 @@ export interface Pokemon {
   pokerus: number;
   ball: Id;
   met: MetData;
+  /** Native cartridge provenance, retained independently of party/box position. */
+  platinumOrigin?: { game: number; metLocation: number; eggLocation: number; nicknameCodes: number[]; wasEgg: boolean; species: Id };
   /** The PC box markings (decomp MON_DATA_MARKINGS): bit i = circle, triangle, square, heart, star, diamond. */
   markings: number;
   /** The ribbons it holds (decomp enum Ribbon ids, ascending; the summary's RIBBONS page). */

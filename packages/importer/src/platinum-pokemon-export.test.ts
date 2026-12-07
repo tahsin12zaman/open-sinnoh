@@ -191,6 +191,24 @@ describe('Platinum Pokémon export', () => {
     );
   });
 
+  it('does not inherit encounter data from an unrelated slot', () => {
+    const pokemon = makePokemon();
+    pokemon.met.zone = null;
+    const other = convertOpenSinnohPokemon(makePokemon(), 127);
+    other.personality ^= 1;
+    other.metLocation = 321;
+    expect(convertOpenSinnohPokemon(pokemon, 127, other).metLocation).toBe(0);
+  });
+
+  it('retains imported provenance independently of slot and resolves new map labels', () => {
+    const pokemon = makePokemon();
+    pokemon.met.zone = null;
+    pokemon.platinumOrigin = { game: 10, metLocation: 321, eggLocation: 0, nicknameCodes: [123], wasEgg: false, species: pokemon.species };
+    expect(convertOpenSinnohPokemon(pokemon, 127)).toMatchObject({ originGame: 10, metLocation: 321 });
+    pokemon.met.zone = id('platinum:MAP_HEADER_EVERYWHERE');
+    expect(convertOpenSinnohPokemon(pokemon, 127, undefined, () => 42).metLocation).toBe(42);
+  });
+
   it('rejects invalid dates and mismatched move arrays', () => {
     const invalidDate = makePokemon();
 

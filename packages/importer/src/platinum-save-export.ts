@@ -466,6 +466,13 @@ export function convertOpenSinnohSystemData(
   };
 }
 
+/** Native met locations are map-label IDs, not map-header indices. */
+function nativeMetLocation(registries: Registries, zone: Id): number {
+  const label = registries.zones.get(zone)?.mapPopup?.label;
+  if (label === undefined) throw new Error(`Missing Platinum location label for ${zone}`);
+  return label;
+}
+
 export function exportPlatinumParty(
   state: GameState,
   save: Uint8Array,
@@ -484,9 +491,11 @@ export function exportPlatinumParty(
   const dex = dexOf(registries);
 
   const pokemon = state.party.map(
-    (current, index) => {
-      const existing =
-        native.pokemon[index];
+    (current) => {
+      const existing = native.pokemon.find((candidate) => {
+        const data = parsePlatinumPartyPokemon(candidate);
+        return data.personality === current.pid && data.otId === current.otId;
+      });
 
       const existingData =
         existing === undefined
@@ -505,6 +514,7 @@ export function exportPlatinumParty(
           current,
           species.genderRatio,
           existingData,
+          (zone) => nativeMetLocation(registries, zone),
         ),
         existing,
       );
@@ -539,6 +549,7 @@ export function exportPlatinumPcBoxes(
     );
   }
 
+  const nativeSlots = native.boxes.flatMap((box) => box.slots).filter((slot) => slot !== null);
   const boxes = state.boxes.map(
     (box, boxIndex) => {
       const nativeBox =
@@ -560,15 +571,15 @@ export function exportPlatinumPcBoxes(
         ),
         wallpaper: box.wallpaper,
         slots: box.slots.map(
-          (current, slotIndex) => {
+          (current) => {
             if (current === null) {
               return null;
             }
 
-            const existing =
-              nativeBox.slots[
-                slotIndex
-              ];
+            const existing = nativeSlots.find((candidate) => {
+              const data = parsePlatinumBoxPokemon(candidate!);
+              return data.personality === current.pid && data.otId === current.otId;
+            });
 
             const existingData =
               existing == null
@@ -587,6 +598,7 @@ export function exportPlatinumPcBoxes(
                 current,
                 species.genderRatio,
                 existingData,
+                (zone) => nativeMetLocation(registries, zone),
               ),
               existing ?? undefined,
             );

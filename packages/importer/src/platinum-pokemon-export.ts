@@ -318,8 +318,13 @@ export function convertOpenSinnohPokemon(
   existing?:
     | PlatinumPartyPokemonData
     | PlatinumBoxPokemonData,
+  locationForZone?: (zone: Id) => number,
 ): PlatinumPartyPokemonData {
   const defaults = emptyBase(pokemon);
+  // A slot can contain a completely different Pokémon after gameplay.
+  if (existing && (existing.personality !== pokemon.pid || existing.otId !== pokemon.otId)) existing = undefined;
+  const origin = pokemon.platinumOrigin;
+  const resolveLocation = (zone: Id | null, fallback: number): number => zone === null ? fallback : locationForZone ? locationForZone(zone) : zoneLocation(zone, fallback);
 
   const base: PlatinumPartyPokemonData =
     existing === undefined
@@ -344,6 +349,7 @@ export function convertOpenSinnohPokemon(
 
   return {
     ...base,
+    originGame: origin?.game ?? base.originGame,
     personality: pokemon.pid,
     species: platinumSpeciesIndex(
       pokemon.species,
@@ -383,7 +389,7 @@ export function convertOpenSinnohPokemon(
     form: pokemon.form,
     nicknameCodes:
       pokemon.nickname === null
-        ? base.nicknameCodes
+        ? (origin && origin.species === pokemon.species ? origin.nicknameCodes : base.nicknameCodes)
         : encodePlatinumName(
             pokemon.nickname,
             11,
@@ -404,14 +410,8 @@ export function convertOpenSinnohPokemon(
     eggLocation:
       pokemon.met.egg === undefined
         ? 0
-        : zoneLocation(
-            pokemon.met.egg.zone,
-            base.eggLocation,
-          ),
-    metLocation: zoneLocation(
-      pokemon.met.zone,
-      base.metLocation,
-    ),
+        : resolveLocation(pokemon.met.egg.zone, origin?.eggLocation ?? base.eggLocation),
+    metLocation: resolveLocation(pokemon.met.zone, origin && origin.wasEgg === pokemon.isEgg ? origin.metLocation : base.metLocation),
     eggDate: nativeDate(
       pokemon.met.egg?.date ?? null,
     ),

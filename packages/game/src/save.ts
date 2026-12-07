@@ -134,6 +134,7 @@ const ballSealsSchema: Schema = arr(ballSealSchema);
 export const POKEMON_SCHEMA: Schema = obj(
   {
     ...pokemonV11Fields,
+    platinumOrigin: opt(obj({ game: int(0, 255), metLocation: int(0, 65535), eggLocation: int(0, 65535), nicknameCodes: arr(int(0, 65535)), wasEgg: bool, species: ref('species') })),
     condition: obj(Object.fromEntries(CONDITIONS.map((c) => [c, int(0, MAX_CONDITION)]))),
     capsule: opt(obj({ id: int(1, SEALS.capsules), seals: ballSealsSchema }, (v) => ((v.seals as unknown[]).length > SEALS.perCapsule ? `a capsule holds at most ${SEALS.perCapsule} seals` : undefined))),
   },

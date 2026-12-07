@@ -177,3 +177,5 @@ a reviewed step: bump `CONTRACTS_VERSION` and add a line below.
 - 0.3.0 (2026-10-14): added `runtime.ts` constructor signatures for game composition.
 - 0.2.0 (2026-10-14): contracts review fixes. Added the input-driven `step`, `ScriptView`, `newGame` and `fonts`, LOCALID constants, free camera, follower/partner state, and documented trigger and load order. Cut TS labels, ctx, per-zone object/warp state, `textBank`/`scriptEntries`, `propSet` and battle stats. IR ops follow the snake_case rule.
 - 0.1.0 (2026-10-14): initial.
+
+- 0.50.5: optional native Platinum Pokémon provenance survives save/load and party/box moves.

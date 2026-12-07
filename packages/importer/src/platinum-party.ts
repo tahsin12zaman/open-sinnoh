@@ -182,6 +182,7 @@ export function convertPlatinumPartyPokemon(
           }
         : {}),
     },
+    platinumOrigin: { game: data.originGame, metLocation: data.metLocation, eggLocation: data.eggLocation, nicknameCodes: [...data.nicknameCodes], wasEgg: data.isEgg, species: NAMES.species(data.species) },
     markings: data.markings,
     ribbons: platinumRibbons(data.ribbons),
 
