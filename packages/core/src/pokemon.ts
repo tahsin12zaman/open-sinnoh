@@ -469,6 +469,13 @@ export function randomIvs(rng: Rng): Stats {
   return { hp: a & 31, attack: (a >> 5) & 31, defense: (a >> 10) & 31, speed: b & 31, spAttack: (b >> 5) & 31, spDefense: (b >> 10) & 31 };
 }
 
+/** Generation IV Method 1: two consecutive high-half PID rolls followed by two IV rolls. */
+export function randomPidIvs(rng: Rng): { pid: number; ivs: Stats } {
+  const ds = new Lcrng(rng.next());
+  const pid = (ds.next() | (ds.next() << 16)) >>> 0;
+  return { pid, ivs: randomIvs(ds) };
+}
+
 export interface Trainer {
   otId: number;
   otName: string;
@@ -480,8 +487,7 @@ export interface Trainer {
  * player as OT, the ball and the met data). Wild held items are rolled by the caller (`rollWildHeldItem`).
  */
 export function createRandomPokemon(dex: Dex, rng: Rng, o: { species: Id; form?: number; level: number; trainer: Trainer; ball: Id; met: MetData; heldItem?: Id | null; pid?: number }): Pokemon {
-  const pid = o.pid ?? randomPid(rng);
-  const ivs = randomIvs(rng);
+  const { pid, ivs } = o.pid === undefined ? randomPidIvs(rng) : { pid: o.pid, ivs: randomIvs(rng) };
   return createPokemon(dex, { species: o.species, form: o.form ?? 0, level: o.level, pid, ivs, ...o.trainer, ball: o.ball, met: o.met, heldItem: o.heldItem ?? null });
 }
 

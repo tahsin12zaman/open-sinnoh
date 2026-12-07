@@ -319,6 +319,7 @@ export function convertOpenSinnohPokemon(
     | PlatinumPartyPokemonData
     | PlatinumBoxPokemonData,
   locationForZone?: (zone: Id) => number,
+  speciesName?: string,
 ): PlatinumPartyPokemonData {
   const defaults = emptyBase(pokemon);
   // A slot can contain a completely different Pokémon after gameplay.
@@ -389,7 +390,7 @@ export function convertOpenSinnohPokemon(
     form: pokemon.form,
     nicknameCodes:
       pokemon.nickname === null
-        ? (origin && origin.species === pokemon.species ? origin.nicknameCodes : base.nicknameCodes)
+        ? (origin && origin.species === pokemon.species ? origin.nicknameCodes : speciesName === undefined ? base.nicknameCodes : encodePlatinumName(speciesName.toUpperCase(), 11))
         : encodePlatinumName(
             pokemon.nickname,
             11,

@@ -515,6 +515,7 @@ export function exportPlatinumParty(
           species.genderRatio,
           existingData,
           (zone) => nativeMetLocation(registries, zone),
+          registries.species.get(current.species)?.name,
         ),
         existing,
       );
@@ -599,6 +600,7 @@ export function exportPlatinumPcBoxes(
                 species.genderRatio,
                 existingData,
                 (zone) => nativeMetLocation(registries, zone),
+                registries.species.get(current.species)?.name,
               ),
               existing ?? undefined,
             );

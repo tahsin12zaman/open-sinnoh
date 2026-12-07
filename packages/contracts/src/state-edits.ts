@@ -3,7 +3,7 @@
  * model's `Dex`, and the deterministic Pokémon of replay setup lines and save migrations. The VM, the
  * game and the app use these, so they agree on the rules.
  */
-import { addItem, bagCount, canAddItem, createPokemon, dayPeriod, Dex, ENGLISH, GERMAN, heal, isNight, monGender, PARTY_SIZE, Prng, randomIvs, randomPid, removeItem, type BagPocket, type ClockTime, type EvolutionTrigger, type Id, type Pokemon, type Stats } from '@opensinnoh/core';
+import { addItem, bagCount, canAddItem, createPokemon, dayPeriod, Dex, ENGLISH, GERMAN, heal, isNight, monGender, PARTY_SIZE, Prng, randomPidIvs, removeItem, type BagPocket, type ClockTime, type EvolutionTrigger, type Id, type Pokemon, type Stats } from '@opensinnoh/core';
 import type { NewGame } from './records.ts';
 import type { Registries } from './runtime.ts';
 import { HALL_OF_FAME_ENTRIES, HALL_OF_FAME_TOTAL_MAX, ROAMING_SLOTS, SIGNATURE_HEIGHT, SIGNATURE_WIDTH, type GameState, type HallOfFameMon, type MysteryGiftId, type RoamerState, type SeenForm } from './state.ts';
@@ -132,7 +132,7 @@ export function trainerIdFor(seed: number): number {
 /** PID and IVs of a set-up Pokémon: a stream of its own from (seed, party slot), so setting a party up never moves the game's rolls. */
 export function setupPidIvs(seed: number, slot: number): { pid: number; ivs: Stats } {
   const rng = new Prng(mixSeed(seed, 0x50415254 + slot)); // "PART"
-  return { pid: randomPid(rng), ivs: randomIvs(rng) };
+  return randomPidIvs(rng);
 }
 
 /**

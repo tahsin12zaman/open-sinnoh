@@ -6,6 +6,7 @@ import {
   calcStats,
   createPokemon,
   createRandomPokemon,
+  randomPidIvs,
   Dex,
   evolutionTarget,
   evolve,
@@ -28,6 +29,16 @@ import {
   type Stats,
 } from './pokemon.ts';
 import { Prng } from './prng.ts';
+
+describe('native Gen IV PID/IV generation', () => {
+  it('uses consecutive LCRNG high halves for Method 1', () => {
+    const source = new Prng(123);
+    const ds = new Lcrng(source.next());
+    const pid = (ds.next() | (ds.next() << 16)) >>> 0;
+    const a = ds.next(), b = ds.next();
+    expect(randomPidIvs(new Prng(123))).toEqual({ pid, ivs: { hp: a & 31, attack: (a >> 5) & 31, defense: (a >> 10) & 31, speed: b & 31, spAttack: (b >> 5) & 31, spDefense: (b >> 10) & 31 } });
+  });
+});
 
 const t = (s: string) => `test:${s}` as Id;
 const stats = (hp: number, attack: number, defense: number, speed: number, spAttack: number, spDefense: number): Stats => ({ hp, attack, defense, speed, spAttack, spDefense });

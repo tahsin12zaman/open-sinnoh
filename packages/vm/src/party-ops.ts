@@ -97,7 +97,7 @@ export function partyHandlers(r: Runner): Record<string, Handler> {
           level: val(t, a[1]),
           trainer: { otId: state().trainerId, otName: state().names.player, otGender: state().gender },
           ball: newGameRecord(r.registries).pokeBall,
-          met: { zone: state().player.zone, level: val(t, a[1]), date: null },
+          met: { zone: state().player.zone, level: val(t, a[1]), date: state().gameTime.now.date },
           heldItem: held ? item(held) : null,
         });
         party().push(m);

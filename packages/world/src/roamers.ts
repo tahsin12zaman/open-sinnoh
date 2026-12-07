@@ -1,4 +1,4 @@
-import { calcStats, Prng, randomIvs, randomPid, type Id } from '@opensinnoh/core';
+import { calcStats, Prng, randomPidIvs, type Id } from '@opensinnoh/core';
 import { dexOf, ROAMING_ROUTES, ROAMING_SLOTS, type BattleOutcome, type BattleResult, type GameState, type Registries, type Roamer, type WildSpec } from '@opensinnoh/contracts';
 
 /**
@@ -122,8 +122,7 @@ export function activateRoamer(reg: Registries, state: GameState, slot: number):
   const [name, level] = def;
   const species = byName(reg, 'species', name);
   withRng(state, (rng) => {
-    const pid = randomPid(rng);
-    const ivs = randomIvs(rng);
+    const { pid, ivs } = randomPidIvs(rng);
     const dex = dexOf(reg);
     const hp = calcStats(dex.form(species, 0).baseStats, level, ivs, { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 }, dex.nature(pid)).hp;
     state.roamers.slots[slot] = { species, level, pid, ivs, hp, status: 'none' };
